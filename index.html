@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rogo</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap");
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.js"></script>
+  <script src="/utility.js" is:inline></script>
+  <script src="/classes.js" is:inline></script>
+  <script src="/main.js" is:inline></script>
+  <script src="https://unpkg.com/p5.js-svg@1.6.0"></script>
+  <body>
+    <main class="layout">
+      <div id="text" class="sidebar">
+        <div class="sidebar-section">
+          <p class="title">Rogo</p>
+
+          <!-- Threshold -->
+          <div id="ui-threshold" class="slider-row">
+            <output class="slider-output">
+              <p>tension:</p>
+              <p class="threshhold-output">0</p>
+            </output>
+            <input
+              type="range"
+              min="0.001"
+              max="0.2"
+              step="0.005"
+              value="0.075"
+              id="threshold-slider"
+              name="threshold"
+              class="slider"
+            />
+          </div>
+
+          <!-- Offset -->
+          <div id="ui-offset" class="slider-row">
+            <output class="slider-output">
+              <p>rows:</p>
+              <p class="offset-output">0</p>
+            </output>
+            <input
+              type="range"
+              min="3"
+              max="15"
+              step="1"
+              value="4"
+              id="offset-slider"
+              name="offset"
+              class="slider"
+            />
+          </div>
+
+          <!-- Chaos -->
+          <div id="ui-chaos" class="slider-row">
+            <output class="slider-output">
+              <p>columns:</p>
+              <p class="chaos-output">0</p>
+            </output>
+            <input
+              type="range"
+              min="3"
+              max="15"
+              step="1"
+              value="4"
+              id="chaos-slider"
+              name="chaos"
+              class="slider"
+            />
+          </div>
+
+          <!-- Stroke -->
+          <div class="slider-row">
+            <output class="slider-output">
+              <p>line width:</p>
+              <p class="stroke-output">0</p>
+            </output>
+            <input
+              type="range"
+              min="0.1"
+              max="10"
+              step="0.1"
+              value="2"
+              id="stroke-slider"
+              class="slider"
+            />
+          </div>
+
+          <p class="hint">('e') to switch modes</p>
+          <p class="hint">('o') to save svg</p>
+          <p id="textSelectedWireframe" class="info">WIRE</p>
+
+          <p id="textSelectedMode" class="mode-label">MODE</p>
+          <p id="textSelectedSnap">SNAP</p>
+          <p id="textSelectedStatus">STATUS</p>
+          <p id="textSelectedInfo" class="info">INFO</p>
+          <p id="textSelectedPole">GNTERJ</p>
+
+          <p id="textSelectedMeta" class="meta">META</p>
+
+          <!-- Buttons -->
+          <div class="button-group">
+            <button id="ui-undo" type="button" class="btn">↺</button>
+            <button id="ui-redo" type="button" class="btn">↻</button>
+            <button id="ui-download" type="button" class="btn">
+              download svg
+            </button>
+            <button id="ui-reset" type="button" class="btn">reset blobs</button>
+            <button id="ui-record" type="button" class="btn">reset grid</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="canvas" class="canvas-area"></div>
+    </main>
+  </body>
+</html>
+
+<style>
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 6px;
+    height: 12px;
+    background: rgb(var(--color-link));
+    border-color: rgb(var(--color-link));
+    cursor: pointer;
+    border: 0;
+    transition: background-color 0.2s ease-in-out;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 6px;
+    height: 12px;
+    background: rgb(var(--color-link));
+    cursor: pointer;
+    border: 0;
+    transition: background-color 0.2s ease-in-out;
+  }
+
+  input[type="range"]:hover::-webkit-slider-thumb {
+    background: rgb(var(--color-link));
+  }
+
+  input[type="range"]:hover::-moz-range-thumb {
+    background: rgb(var(--color-link));
+  }
+
+  .animator.is-pulsing {
+    animation: save-pulse 750ms ease-in-out;
+    /* background: rgb(var(--color-link)); */
+  }
+
+  .animator.is-active {
+    /* background: rgb(var(--color-link)); */
+    animation: moveInBottom 150ms ease-out;
+    animation-fill-mode: backwards;
+  }
+
+  .animator.is-active::after {
+    transform: scaleX(1.4) scaleY(1.6);
+    opacity: 0;
+  }
+
+  @keyframes moveInBottom {
+    0% {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    100% {
+      opacity: 1;
+      transform: translateY(0px);
+    }
+  }
+
+  @keyframes save-pulse {
+    0% {
+      box-shadow: 0 0 0 5px rgb(var(--color-link)) inset;
+    }
+    50% {
+      box-shadow: 0 0 0 3px rgb(var(--color-link)) inset;
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgb(var(--color-link)) inset;
+    }
+  }
+
+  @keyframes active-pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgb(var(--color-link));
+    }
+    50% {
+      box-shadow: 0 0 0 5px rgb(var(--color-link));
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+    }
+  }
+</style>
